@@ -40,7 +40,8 @@ WORLD_COVER_ROOT = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/20
 DEVELOPED = {'residential', 'commercial', 'retail', 'industrial', 'construction',
              'brownfield', 'landfill', 'quarry', 'railway', 'garages'}
 ROAD_TYPES = {'primary', 'secondary', 'tertiary', 'unclassified', 'residential',
-              'living_street', 'service', 'track'}
+              'living_street', 'service'}
+PUBLIC_CAR_ACCESS = {'yes', 'designated', 'permissive'}
 
 
 def polygonal(geometry):
@@ -99,11 +100,17 @@ def fetch_osm(bounds):
 def road_allowed(tags):
     if tags.get('highway') not in ROAD_TYPES:
         return False
-    # A road near a site is only a proximity proxy, not a verified driving route.
-    access = next((tags[k] for k in ('motor_vehicle', 'vehicle', 'access') if k in tags), None)
-    if access in {'no', 'private', 'agricultural', 'forestry', 'customers', 'permit'}:
+    access = next((tags[key] for key in ('motorcar', 'motor_vehicle', 'vehicle', 'access')
+                   if key in tags), None)
+    if access is not None and access not in PUBLIC_CAR_ACCESS:
         return False
-    if tags.get('surface') in {'sand', 'mud'} or tags.get('smoothness') in {'impassable', 'very_horrible', 'horrible'}:
+    if tags.get('service') == 'emergency_access':
+        return False
+    if tags.get('service') == 'driveway' and access not in PUBLIC_CAR_ACCESS:
+        return False
+    if tags.get('surface') in {'sand', 'mud'} or tags.get('smoothness') in {
+        'very_bad', 'horrible', 'very_horrible', 'impassable'
+    }:
         return False
     return not (tags.get('bridge', 'no') != 'no' or tags.get('tunnel', 'no') != 'no')
 

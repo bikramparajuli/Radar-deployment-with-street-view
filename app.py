@@ -194,8 +194,11 @@ def site_links(site):
 def inspect_map_location(click, review):
     if ctx.triggered_id != 'map' or not review or not click:
         return []
+    coordinates = click.get('latlng')
+    if isinstance(coordinates, dict):
+        coordinates = (coordinates.get('lat'), coordinates.get('lng'))
     try:
-        lat, lon = map(float, click.get('latlng', []))
+        lat, lon = map(float, coordinates)
     except (TypeError, ValueError):
         return []
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
