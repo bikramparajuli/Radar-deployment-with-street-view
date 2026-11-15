@@ -178,6 +178,16 @@ def street_view_url(site):
     return 'https://www.google.com/maps/@?' + urlencode(params)
 
 
+def site_links(site):
+    coordinates = f"{site['latitude']:.7f},{site['longitude']:.7f}"
+    maps_url = 'https://www.google.com/maps/search/?' + urlencode({'api': 1, 'query': coordinates})
+    return html.Div([
+        html.A('Open in Google Maps', href=maps_url, target='_blank', rel='noopener noreferrer'),
+        ' · ',
+        html.A('Street View · NW', href=street_view_url(site), target='_blank', rel='noopener noreferrer'),
+    ])
+
+
 @app.callback(Output('review','disabled'), Input('result-data','data'))
 def review_available(result):
     return not result
@@ -208,16 +218,14 @@ def inspect_sites(clicks, result, site_radius, road_distance):
         rows = []
         for index, site in enumerate(review['candidates'], 1):
             coords = f"{site['latitude']:.5f}, {site['longitude']:.5f}"
-            link = street_view_url(site)
             layers.append(dl.Marker(position=[site['latitude'], site['longitude']], children=[
                 dl.Tooltip(f'Site {index}'),
-                dl.Popup(html.Div([html.Strong(f'Site {index}'), html.P(coords),
-                                    html.A('Street View · NW', href=link, target='_blank', rel='noopener noreferrer')]))
+                dl.Popup(html.Div([html.Strong(f'Site {index}'), html.P(coords), site_links(site)]))
             ]))
             rows.append(html.Div([
                 html.Strong(f"Site {index} · {site['distance_m']/1000:.2f} km from BTST"),
                 html.Div(coords),
-                html.A('Street View · NW', href=link, target='_blank', rel='noopener noreferrer')
+                site_links(site)
             ], className='candidate'))
         area = review['screening']['feasible_area_km2']
         rows.append(html.Small('Street View opens at the nearest available panorama.'))
