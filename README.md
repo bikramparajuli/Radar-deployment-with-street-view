@@ -21,16 +21,9 @@ Sources: [NOAA/NCEP HRRR](https://nomads.ncep.noaa.gov/), [OpenStreetMap contrib
 
 ## Deploy a new copy from GitHub
 
-1. Create a GitHub repository and extract the ZIP. Upload the extracted files and folders to the repository root. Keep `Dockerfile`, `app.py` and `requirements.txt` at the root and preserve the `assets/` folder.
-2. In Render, choose **New → Web Service → Git Provider** and connect the repository. For a private repository, grant the Render GitHub integration access to it.
-3. Select the branch (usually `main`), use **Docker**, and choose the **Free** instance type. Leave the root directory blank and use `./Dockerfile`. Set the health check path to `/healthz`.
-4. Create the service. Once it shows **Live**, open its `onrender.com` URL and run a small forecast, BTST search, and site review. Later commits deploy automatically if auto-deploy is enabled. Otherwise use **Manual Deploy → Deploy latest commit**.
+## Run locally
 
-No imagery or Street View API key is needed. For local Docker testing:
-
-```bash
 docker build -t radar-deployment-explorer .
 docker run --rm -p 8050:8050 radar-deployment-explorer
-```
 
-Open http://localhost:8050.
+Open http://localhost:8050. No API keys are needed.
